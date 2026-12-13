@@ -20,10 +20,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
-
-    // Live rider page on GitHub Pages (HTTPS, required for GPS)
     private val riderUrl = "https://dishasaha2025-svg.github.io/MomoBazar-admin/rider.html"
-
     private var pendingOrigin: String? = null
     private var pendingCallback: GeolocationPermissions.Callback? = null
 
@@ -41,7 +38,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         web = WebView(this)
         setContentView(web)
 
@@ -55,35 +51,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         web.webChromeClient = object : WebChromeClient() {
-            override fun onGeolocationPermissionsShowPrompt(
-                origin: String?,
-                callback: GeolocationPermissions.Callback?
-            ) {
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
                 if (hasLocation()) {
                     callback?.invoke(origin, true, false)
                 } else {
                     pendingOrigin = origin
                     pendingCallback = callback
-                    locationPermission.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
+                    locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
             }
         }
 
         web.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView?,
-                request: WebResourceRequest?
-            ): Boolean {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri: Uri = request?.url ?: return false
                 val scheme = uri.scheme?.lowercase() ?: return false
-                if (scheme == "http" || scheme == "https") {
-                    return false
-                }
+                if (scheme == "http" || scheme == "https") return false
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     true
@@ -92,9 +75,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            override fun onReceivedError(
-                view: WebView?,
-                request: WebResourceRequest?,
-                error: WebResourceError?
-            ) {
-                if (request?.isForMainFrame == true
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                if (request?.isForMainFrame == true) {
+                    Toast.makeText(this@MainActivity, "Check internet connection", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        web.loadUrl(riderUrl)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+    }
+}
